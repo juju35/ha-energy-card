@@ -136,18 +136,24 @@ async function openCard(browser, { file, type, config, theme, width, overrides }
 }
 
 
-// Every animation of the page: those of the document and of the card's shadow root (document.getAnimations() leaves
-// out the shadow trees). The flow dots, the sun's halo and the battery ring are CSS animations in the card itself.
+// Every animation of the page: those of the document and of every shadow root (document.getAnimations() leaves
+// out the shadow trees; Element.getAnimations() would leave out those of ::before / ::after). The flow dots, the sun's halo and the battery ring are CSS animations in the card itself.
 function allAnimations() {
-  const card = document.querySelector("#root").firstElementChild.shadowRoot;
-  return [document, card].flatMap((r) => r.getAnimations());
+  const out = new Set();
+  const walk = (r) => {
+    for (const a of r.getAnimations()) out.add(a);
+    for (const el of r.querySelectorAll("*")) if (el.shadowRoot) walk(el.shadowRoot);
+  };
+  walk(document);
+  return [...out];
 }
 
 // Deterministic text rendering: software rasterization, grayscale anti-aliasing and whole-pixel glyph positions.
 // Otherwise Chromium may draw a few texts differently from one run to the next, and the exact pixel comparison would
-// rewrite captures that look the same.
+// rewrite captures that look the same. --disable-partial-raster: a repaint redraws whole tiles, not only the changed
+// area over the tile's previous content, so anti-aliased edges no longer depend on the frames drawn before.
 const browser = await chromium.launch({
-  args: ["--disable-lcd-text", "--disable-font-subpixel-positioning", "--disable-gpu"],
+  args: ["--disable-lcd-text", "--disable-font-subpixel-positioning", "--disable-gpu", "--disable-partial-raster"],
   ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
 });
 for (const s of shots) {
