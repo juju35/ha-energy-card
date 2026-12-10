@@ -11,6 +11,9 @@ import { unchanged } from "./pixels.mjs";
 import { gifs, shots } from "./screenshot-list.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
+// One fixed instant, in UTC, for every capture: the week's days, the payback years and the months read never depend on
+// the day the captures are taken (the comparison is exact).
+const NOW = Date.parse("2026-11-28T12:00:00Z");
 
 // Every capture is rendered to a temporary file and copied over screenshots/<file> only when its decoded pixels
 // differ (scripts/pixels.mjs): a run that draws the same pictures changes no file, so the workflow commits nothing.
@@ -75,7 +78,8 @@ const page_html = (theme, width) => `<!doctype html><html><head><meta charset="u
 // Opens a card on a fresh page (its script declares top-level names, which cannot be evaluated twice in one page)
 // and mounts it with the mock hass; `overrides` patch the mock states for this shot only.
 async function openCard(browser, { file, type, config, theme, width, overrides }) {
-  const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: 1000, height: 2000 } });
+  const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: 1000, height: 2000 }, timezoneId: "UTC" });
+  await page.clock.setFixedTime(NOW);
   page.on("pageerror", (err) => {
     console.error(`pageerror (${file}): ${err.message}`);
     pageErrors.push(`${file}: ${err.message}`);
@@ -109,7 +113,7 @@ async function openCard(browser, { file, type, config, theme, width, overrides }
             msg.statistic_ids.map((id, k) => [
               id,
               Array.from({ length: 12 }, (_, i) => new Date(first.getFullYear(), first.getMonth() + i, 1))
-                .filter((d) => d.getTime() <= Date.now())
+                .filter((d) => d.getTime() <= NOW)
                 .map((d) => ({ start: d.getTime(), change: MONTHS[kind(id, k)][d.getMonth()] })),
             ]),
           );
