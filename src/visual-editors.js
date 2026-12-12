@@ -77,7 +77,6 @@ export class EnergyEditorBase extends HTMLElement {
     const toggles = this.constructor.toggles;
     if (!this._form) {
       this._form = document.createElement("ha-form");
-      this._form.computeLabel = (s) => t(this._hass, this._config, s.name);
       this._form.computeHelper = (s) => (s.name === "zoom" ? t(this._hass, this._config, "zoom_helper") : undefined);
       this._form.addEventListener("value-changed", (ev) => {
         ev.stopPropagation();
@@ -113,9 +112,13 @@ export class EnergyEditorBase extends HTMLElement {
       this._dataDeps = dataDeps;
       this._form.data = data;
     }
-    const deps = [lang(h, this._config), h.entities, h.devices];
+    // The schema carries translated labels: it is set again once the language's translations have loaded after a first
+    // render in English (a translated text then changes), with a new label function so that the field names are
+    // translated again as well.
+    const deps = [lang(h, this._config), t(h, this._config, "integration"), h.entities, h.devices];
     if (!sameDeps(this._schemaDeps, deps)) {
       this._schemaDeps = deps;
+      this._form.computeLabel = (s) => t(this._hass, this._config, s.name);
       this._form.schema = this._schema();
     }
   }
