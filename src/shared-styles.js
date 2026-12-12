@@ -63,12 +63,16 @@ export const BASE_STYLE = `
   .name { font-size: 16px; font-weight: 500; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sub { font-size: 12px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .warning { padding: 16px; color: color-mix(in srgb, var(--ec-warn) 50%, var(--primary-text-color)); }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; cursor: pointer; font: inherit; font-size: 13px;
-         font-weight: 500; padding: 6px 12px; border-radius: 18px; background: var(--secondary-background-color, rgba(127,127,127,.12));
+  /* No filled button (ha-* charter): an outline on a see-through face; the padding is 1 px less than before the
+     outline, so the buttons keep their size. */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font: inherit; font-size: 13px;
+         font-weight: 500; padding: 5px 11px; border-radius: 18px; box-sizing: border-box; background: transparent;
+         border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent);
          color: var(--primary-text-color); min-width: 0; }
   .btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .btn.primary { background: color-mix(in srgb, var(--ec-accent) 16%, transparent); color: var(--ec-accent-text); }
-  .btn.primary:hover { background: color-mix(in srgb, var(--ec-accent) 24%, transparent); }
+  .btn:hover { background: color-mix(in srgb, var(--ec-accent) 8%, transparent); border-color: color-mix(in srgb, var(--ec-accent) 40%, transparent); }
+  .btn.primary { border-color: color-mix(in srgb, var(--ec-accent) 60%, transparent); color: color-mix(in srgb, var(--ec-accent) 40%, var(--primary-text-color, #212121)); }
+  .btn.primary .icon { color: var(--ec-accent); }
   /* The mini card's detail button: 24 px round, in the top right corner. */
   .zoom { all: unset; position: absolute; z-index: 2; top: 5px; right: 5px; cursor: pointer; width: 24px; height: 24px; border-radius: 50%;
           display: grid; place-items: center; color: var(--secondary-text-color); box-shadow: inset 0 0 0 1px var(--divider-color, rgba(127,127,127,.3)); }
