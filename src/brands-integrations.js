@@ -44,6 +44,7 @@ export const PLATFORMS = {
   goodwe: "goodwe",
   foxess_modbus: "foxess",
   hoymiles_wifi: "hoymiles",
+  hoymiles_cloud: "hoymiles",
   ecoflow_cloud: "ecoflow",
   anker_solix: "anker",
   zendure_ha: "zendure",
@@ -238,6 +239,22 @@ KEYS.hoymiles_wifi = [
   ["ac_daily_energy", "solar_today"],
   ["working_mode", "mode"],
 ];
+// Hoymiles Cloud (S-Miles cloud: HMS-W / HiFlow micro-inverters whose firmware closed the local port, HYT hybrids):
+// no translation keys, entity ids <station>_<key>, energies in Wh. The station's totals; its battery power is positive
+// while discharging. Its grid and load powers, of undocumented sign (and empty without a meter), are not read: set them
+// with `entities`. Without the cloud's flows its battery power is unsigned: its flow direction (charging /
+// discharging) gives the sign.
+KEYS.hoymiles_cloud = [
+  ["pv_power", "solar"],
+  ["battery_power", "battery"],
+  ["battery_flow_direction", "battery_dir"],
+  ["battery_soc", "soc"],
+  ["today_energy", "solar_today"],
+  ["grid_import_energy_today", "import_today"],
+  ["grid_export_energy_today", "export_today"],
+  ["battery_charge_energy_today", "charge_today"],
+  ["battery_discharge_energy_today", "discharge_today"],
+];
 // EcoFlow Cloud (PowerStream, Delta, River…): no translation keys, entity ids <device>_<name>. Its solar is the sum
 // of its inputs (Solar 1 Watts, Solar 2 Watts…, see STRING_KEYS); the PowerStream's battery input is positive while
 // the battery discharges into the inverter.
@@ -300,6 +317,11 @@ KEYS.beem_energy = [
 ];
 KEYS.solaredge_modbus = KEYS.solaredge;
 
+// Integrations whose every role is known: their other sensors are never guessed from their name. Hoymiles Cloud's
+// entity ids all start with the station's name (a station named "Home" would make any power the home's), and its
+// grid powers (total, per phase) and load power have an undocumented sign: they are left to `entities`.
+export const NO_GUESS = ["hoymiles_cloud"];
+
 // Power of each panel input (string, micro-inverter channel), shown with `show_strings`: matched on the translation
 // key, else on the end of the entity id.
 export const STRING_KEYS = {
@@ -309,8 +331,22 @@ export const STRING_KEYS = {
   huawei_solar: /^pv_\d+_power$|_pv_\d+_power$/,
   goodwe: /_ppv\d+$/,
   hoymiles_wifi: /^port_dc_power$/,
+  hoymiles_cloud: /_pv\d+_power$/,
   ecoflow_cloud: /_solar_\d_watts$/,
   zendure_ha: /^solar_power\d$/,
+};
+// Panel inputs given twice, by a hub and by the devices behind it (Hoymiles Cloud: the station's <station>_pvN_power
+// and each micro-inverter's <station>_<serial>_pvN_power): the devices' own, the hub's dropped.
+export const HUB_STRINGS = { hoymiles_cloud: /_pv\d+_power$/ };
+export const dropHubStrings = (platform, ids) => {
+  const re = HUB_STRINGS[platform];
+  if (!re) return ids;
+  const prefix = (id) => id.replace(re, "");
+  const prefixes = new Set(ids.map(prefix));
+  // A device's prefix is the hub's followed by a serial number (8+ letters and digits, at least one digit), so that a
+  // second station named after the first ("home" and "home_garage") keeps its own inputs.
+  const serial = /^(?=[a-z0-9]*\d)[a-z0-9]{8,}$/;
+  return ids.filter((id) => ![...prefixes].some((q) => q.startsWith(`${prefix(id)}_`) && serial.test(q.slice(prefix(id).length + 1))));
 };
 export const isString = (e, domain) => {
   const re = STRING_KEYS[e.platform];
