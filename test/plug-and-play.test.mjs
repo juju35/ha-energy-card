@@ -269,6 +269,7 @@ test("Hoymiles Cloud: the station's totals by entity id, its grid and load left 
   const hass = brandHass("hoymiles_cloud", [
     ["sensor.balcon_pv_power", null, 380, PW],
     ["sensor.balcon_grid_power", null, 120, PW],
+    ["sensor.balcon_grid_power_l1", null, 120, PW],
     ["sensor.balcon_load_power", null, 0, PW],
     ["sensor.balcon_today_energy", null, 1850, WH],
     ["sensor.balcon_pv1_power", null, 190, PW],
@@ -278,9 +279,65 @@ test("Hoymiles Cloud: the station's totals by entity id, its grid and load left 
   assert.equal(sys.brand, "hoymiles");
   assert.equal(sys.roles.solar, "sensor.balcon_pv_power");
   assert.equal(sys.roles.solar_today, "sensor.balcon_today_energy");
+  // Neither its grid (total or per phase) nor its load, of undocumented sign, are read or guessed.
   assert.equal(sys.roles.grid, undefined);
   assert.equal(sys.roles.home, undefined);
-  assert.deepEqual([...sys.strings].sort(), ["sensor.balcon_pv1_power", "sensor.balcon_pv2_power"]);
+  assert.deepEqual([...sys.strings], ["sensor.balcon_pv1_power", "sensor.balcon_pv2_power"]);
+});
+
+test("Hoymiles Cloud: a station named Home does not make its other powers the home's", () => {
+  const hass = brandHass("hoymiles_cloud", [
+    ["sensor.home_pv_power", null, 380, PW],
+    ["sensor.home_ev_charger_power", null, 7000, PW],
+    ["sensor.home_116180212345_ac_power", null, 380, PW],
+  ]);
+  const { sys } = ec.findSystem(hass, { integration: "hoymiles_cloud" });
+  assert.equal(sys.roles.solar, "sensor.home_pv_power");
+  assert.equal(sys.roles.home, undefined);
+  assert.equal(sys.roles.grid, undefined);
+});
+
+test("Hoymiles Cloud: an unsigned battery power takes the sign of its flow direction", () => {
+  const sensors = (dir) =>
+    brandHass("hoymiles_cloud", [
+      ["sensor.hyt_pv_power", null, 2000, PW],
+      ["sensor.hyt_battery_power", null, 800, PW],
+      ["sensor.hyt_battery_flow_direction", null, dir, {}],
+      ["sensor.hyt_battery_soc", null, 60, LVL],
+    ]);
+  const battery = (dir) => {
+    const hass = sensors(dir);
+    const { sys } = ec.findSystem(hass, { integration: "hoymiles_cloud" });
+    assert.equal(sys.roles.battery_dir, "sensor.hyt_battery_flow_direction");
+    return plain(ec.powersOf(hass, sys, {})).battery;
+  };
+  assert.equal(battery("charging"), -800);
+  assert.equal(battery("discharging"), 800);
+  // Idle: no direction, the power as it is.
+  assert.equal(battery("unknown"), 800);
+});
+
+test("Hoymiles Cloud: panel inputs of each micro-inverter, not the station's copy of them", () => {
+  const hass = brandHass("hoymiles_cloud", [
+    ["sensor.toit_pv_power", null, 800, PW],
+    ["sensor.toit_pv1_power", null, 400, PW],
+    ["sensor.toit_pv2_power", null, 400, PW],
+    ["sensor.toit_116180212345_pv1_power", null, 200, PW],
+    ["sensor.toit_116180212345_pv2_power", null, 200, PW],
+    ["sensor.toit_116180298765_pv1_power", null, 200, PW],
+    ["sensor.toit_116180298765_pv2_power", null, 200, PW],
+    // A second station named after the first keeps its own inputs.
+    ["sensor.toit_garage_pv_power", null, 300, PW],
+    ["sensor.toit_garage_pv1_power", null, 300, PW],
+  ]);
+  const { platforms } = ec.resolve(hass);
+  assert.deepEqual(plain(platforms.hoymiles_cloud.strings), [
+    "sensor.toit_116180212345_pv1_power",
+    "sensor.toit_116180212345_pv2_power",
+    "sensor.toit_116180298765_pv1_power",
+    "sensor.toit_116180298765_pv2_power",
+    "sensor.toit_garage_pv1_power",
+  ]);
 });
 
 test("Marstek: the grid is the documented grid_power (+ import), not the CT total", () => {

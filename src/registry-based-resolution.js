@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // Registry-based resolution
 // ---------------------------------------------------------------------------
-import { BRANDS, GUESSES, KEYS, PLATFORMS, POWER_ROLES, SIGNS, brandOf, isString, isUnread, roleDomainOk } from "./brands-integrations.js";
+import { BRANDS, GUESSES, KEYS, NO_GUESS, PLATFORMS, POWER_ROLES, SIGNS, brandOf, dropHubStrings, isString, roleDomainOk } from "./brands-integrations.js";
 import { pretty, unitOf } from "./helpers.js";
 
 // Role of a registry entry among the keys of its integration: [role, rank] (rank: the lower, the preferred), or null.
@@ -66,7 +66,7 @@ export const resolve = (hass) => {
         p.roles[role] = e.entity_id;
         if (role === "solar" && e.device_id) p.solarDevice = e.device_id;
       }
-    } else if (domain === "sensor" && !e.entity_category && !isUnread(e, domain)) {
+    } else if (domain === "sensor" && !e.entity_category && !NO_GUESS.includes(e.platform)) {
       p.guessed.push(e.entity_id);
     }
   }
@@ -77,6 +77,7 @@ export const resolve = (hass) => {
   const systems = Object.values(platforms)
     .filter((p) => PLATFORMS[p.platform] && Object.keys(p.roles).some((r) => POWER_ROLES.includes(r) || r === "soc"))
     .sort((a, b) => a.name.localeCompare(b.name));
+  for (const p of Object.values(platforms)) p.strings = dropHubStrings(p.platform, p.strings);
   for (const p of Object.values(platforms)) p.strings.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   const model = { platforms, systems };
   _cache.set(hass.entities, { devices: hass.devices, model });

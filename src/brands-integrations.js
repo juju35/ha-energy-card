@@ -242,10 +242,12 @@ KEYS.hoymiles_wifi = [
 // Hoymiles Cloud (S-Miles cloud: HMS-W / HiFlow micro-inverters whose firmware closed the local port, HYT hybrids):
 // no translation keys, entity ids <station>_<key>, energies in Wh. The station's totals; its battery power is positive
 // while discharging. Its grid and load powers, of undocumented sign (and empty without a meter), are not read: set them
-// with `entities`.
+// with `entities`. Without the cloud's flows its battery power is unsigned: its flow direction (charging /
+// discharging) gives the sign.
 KEYS.hoymiles_cloud = [
   ["pv_power", "solar"],
   ["battery_power", "battery"],
+  ["battery_flow_direction", "battery_dir"],
   ["battery_soc", "soc"],
   ["today_energy", "solar_today"],
   ["grid_import_energy_today", "import_today"],
@@ -315,17 +317,10 @@ KEYS.beem_energy = [
 ];
 KEYS.solaredge_modbus = KEYS.solaredge;
 
-// Per integration: keys of sensors neither read nor guessed from their name (same matching as KEYS), so that a power
-// of undocumented sign is left to `entities` instead of being read as the grid or the home.
-export const UNREAD = {
-  hoymiles_cloud: ["grid_power", "load_power"],
-};
-export const isUnread = (e, domain) => {
-  const keys = UNREAD[e.platform];
-  if (!keys) return false;
-  const name = e.entity_id.slice(domain.length + 1);
-  return keys.some((key) => (e.translation_key ? e.translation_key === key : name === key || name.endsWith(`_${key}`)));
-};
+// Integrations whose every role is known: their other sensors are never guessed from their name. Hoymiles Cloud's
+// entity ids all start with the station's name (a station named "Home" would make any power the home's), and its
+// grid powers (total, per phase) and load power have an undocumented sign: they are left to `entities`.
+export const NO_GUESS = ["hoymiles_cloud"];
 
 // Power of each panel input (string, micro-inverter channel), shown with `show_strings`: matched on the translation
 // key, else on the end of the entity id.
@@ -339,6 +334,19 @@ export const STRING_KEYS = {
   hoymiles_cloud: /_pv\d+_power$/,
   ecoflow_cloud: /_solar_\d_watts$/,
   zendure_ha: /^solar_power\d$/,
+};
+// Panel inputs given twice, by a hub and by the devices behind it (Hoymiles Cloud: the station's <station>_pvN_power
+// and each micro-inverter's <station>_<serial>_pvN_power): the devices' own, the hub's dropped.
+export const HUB_STRINGS = { hoymiles_cloud: /_pv\d+_power$/ };
+export const dropHubStrings = (platform, ids) => {
+  const re = HUB_STRINGS[platform];
+  if (!re) return ids;
+  const prefix = (id) => id.replace(re, "");
+  const prefixes = new Set(ids.map(prefix));
+  // A device's prefix is the hub's followed by a serial number (8+ letters and digits, at least one digit), so that a
+  // second station named after the first ("home" and "home_garage") keeps its own inputs.
+  const serial = /^(?=[a-z0-9]*\d)[a-z0-9]{8,}$/;
+  return ids.filter((id) => ![...prefixes].some((q) => q.startsWith(`${prefix(id)}_`) && serial.test(q.slice(prefix(id).length + 1))));
 };
 export const isString = (e, domain) => {
   const re = STRING_KEYS[e.platform];
