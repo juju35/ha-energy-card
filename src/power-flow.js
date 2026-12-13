@@ -12,8 +12,8 @@ import { sumOf } from "./forecast-savings.js";
 export const powersOf = (hass, sys, config) => {
   const r = sys.roles;
   const s = (role) => hass.states[r[role]];
-  const signed = (role, dirRole, negWord, invert) => {
-    let v = watts(s(role));
+  const signed = (role, dirRole, negWord, invert, meter) => {
+    let v = watts(s(role), meter);
     if (v !== null) {
       v *= (sys.sign[role] ?? 1) * (invert ? -1 : 1);
       const dir = s(dirRole);
@@ -22,17 +22,17 @@ export const powersOf = (hass, sys, config) => {
     }
     return null;
   };
-  const pair = (plus, minus) => {
-    const a = watts(s(plus));
-    const b = watts(s(minus));
+  const pair = (plus, minus, meter) => {
+    const a = watts(s(plus), meter);
+    const b = watts(s(minus), meter);
     return a === null && b === null ? null : Math.abs(a ?? 0) - Math.abs(b ?? 0);
   };
   // An integration with no total of its own (EcoFlow, Zendure): its solar is the sum of its panel inputs.
   const own = r.solar ? watts(s("solar")) : sumOf((sys.strings || []).map((id) => watts(hass.states[id])));
   const solarW = sumOf([own, ...(sys.extra || []).map((x) => watts(hass.states[x.solar]))]);
   const solar = solarW === null ? null : Math.max(0, solarW);
-  let grid = signed("grid", "grid_dir", "export", config.invert_grid);
-  if (grid === null) grid = pair("grid_import", "grid_export");
+  let grid = signed("grid", "grid_dir", "export", config.invert_grid, true);
+  if (grid === null) grid = pair("grid_import", "grid_export", true);
   let battery = signed("battery", "battery_dir", "charg", config.invert_battery);
   if (battery === null) battery = pair("battery_discharge", "battery_charge");
   const homeW = watts(s("home"));

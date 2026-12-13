@@ -591,3 +591,12 @@ test("logos: a logo of the built card comes from the preloaded set, any other sr
   assert.equal(fox.style.visibility, "hidden");
   delete ec.window.ENERGY_CARD_LOGOS;
 });
+
+test("a Linky's apparent power (VA) gives the grid, never the production", () => {
+  const st = (state, unit) => ({ state, attributes: { unit_of_measurement: unit } });
+  const hass = { states: { "sensor.kit": st("400", "W"), "sensor.linky": st("1100", "VA"), "sensor.linky_inj": st("0", "VA"), "sensor.kit_va": st("400", "VA") } };
+  const sys = { roles: { solar: "sensor.kit", grid_import: "sensor.linky", grid_export: "sensor.linky_inj" }, sign: {} };
+  assert.deepEqual(plain(ec.powersOf(hass, sys, {})), { solar: 400, grid: 1100, battery: null, home: 1500 });
+  const va = { roles: { solar: "sensor.kit_va", grid_import: "sensor.linky" }, sign: {} };
+  assert.equal(ec.powersOf(hass, va, {}).solar, null);
+});

@@ -32,7 +32,8 @@
   <a href="https://www.ankersolix.com"><img src="https://raw.githubusercontent.com/juju35/ha-energy-card/main/images/anker.png" alt="Anker SOLIX" width="56"></a>&nbsp;&nbsp;
   <a href="https://zendure.com"><img src="https://raw.githubusercontent.com/juju35/ha-energy-card/main/images/zendure.png" alt="Zendure" width="56"></a>&nbsp;&nbsp;
   <a href="https://www.marstekenergy.com"><img src="https://raw.githubusercontent.com/juju35/ha-energy-card/main/images/marstek.png" alt="Marstek" width="56"></a>&nbsp;&nbsp;
-  <a href="https://beem.energy"><img src="https://raw.githubusercontent.com/juju35/ha-energy-card/main/images/beem.png" alt="Beem" width="56"></a>
+  <a href="https://beem.energy"><img src="https://raw.githubusercontent.com/juju35/ha-energy-card/main/images/beem.png" alt="Beem" width="56"></a>&nbsp;&nbsp;
+  <a href="https://lixee.fr"><img src="https://raw.githubusercontent.com/juju35/ha-energy-card/main/images/lixee.png" alt="LiXee" width="56"></a>
 </p>
 
 Lovelace cards for Home Assistant to follow solar inverters and home batteries from **[Enphase](https://enphase.com)**, **[SolarEdge](https://www.solaredge.com)**, **[Fronius](https://www.fronius.com)**, **[Huawei](https://solar.huawei.com)** (SUN2000, LUNA2000), **[SMA](https://www.sma.de)**, **[Tesla](https://www.tesla.com/powerwall)** (Powerwall), **[Growatt](https://www.growatt.com)**, **[APsystems](https://apsystems.com)**, **[SolaX](https://www.solaxpower.com)**, **[GoodWe](https://www.goodwe.com)** and **[Fox ESS](https://www.fox-ess.com)**, plug-and-play balcony kits and batteries from **[Hoymiles](https://www.hoymiles.com)**, **[EcoFlow](https://www.ecoflow.com)**, **[Anker SOLIX](https://www.ankersolix.com)**, **[Zendure](https://zendure.com)**, **[Marstek](https://www.marstekenergy.com)** and **[Beem](https://beem.energy)** — and any other integration that provides power sensors: live power flow between the sun, the grid, the home and the battery, battery level and time to full or empty, today's energy, self-consumption and self-sufficiency, today's production against the solar forecast, what the panels save and earn, and the integration's switches.
@@ -108,6 +109,7 @@ The cards work on top of the integrations you already use — [Enphase Envoy](ht
 | <img src="https://raw.githubusercontent.com/juju35/ha-energy-card/main/images/marstek.png" alt="" width="16"> [Marstek Local API](https://github.com/jaapp/ha-marstek-local-api) (custom) | Marstek Venus, Jupiter | Solar, grid and battery power, level, available and rated capacity, operating mode |
 | <img src="https://raw.githubusercontent.com/juju35/ha-energy-card/main/images/beem.png" alt="" width="16"> [Beem Energy](https://github.com/CharlesP44/Beem_Energy) (custom) | Beem On, Beem Battery | Solar power and battery level (grid and battery power with `entities`) |
 | <img src="https://raw.githubusercontent.com/juju35/ha-energy-card/main/images/hoymiles.png" alt="" width="16"> [OpenDTU](https://github.com/tbnobody/OpenDTU) / [AhoyDTU](https://github.com/lumapu/ahoy) (MQTT) | Hoymiles micro-inverters | Not discovered (MQTT entities carry no role): add their power with `solar_sources`, or set roles with `entities` |
+| <img src="https://raw.githubusercontent.com/juju35/ha-energy-card/main/images/lixee.png" alt="" width="16"> [ZLinky TIC](https://lixee.fr) (ZHA / Zigbee2MQTT) | Linky meter | Not discovered: the grid with `entities` (apparent power in VA), today's import and export from its indexes through a daily utility meter |
 | Any other | — | Power sensors read by their name (solar / PV, grid / meter, battery / storage, load / consumption), battery level by its device class, or every role set by hand with `entities` |
 
 The forecast reads [Forecast.Solar](https://www.home-assistant.io/integrations/forecast_solar/) (core), [Solcast PV Forecast](https://github.com/BJReplay/ha-solcast-solar) (custom) or [Open-Meteo Solar Forecast](https://github.com/rany2/ha-open-meteo-solar-forecast) (custom); the savings' Tempo colour any sensor whose state is the day's colour (`Bleu`/`Blue`, `Blanc`/`White`, `Rouge`/`Red`), such as [RTE Tempo](https://github.com/hekmon/rtetempo).
@@ -251,6 +253,32 @@ solar_sources:
 
 A card can also be built from `entities` alone, without `integration` (a meter and a few sensors of different integrations, say).
 
+A plug-and-play kit — a Hoymiles micro-inverter and its 2 or 4 panels plugged into a socket, say — with a Linky meter read by a [ZLinky TIC](https://lixee.fr) (ZHA or Zigbee2MQTT): the kit gives the production, the Linky the grid. Its apparent power (VA) is read as watts — a little above the active power, so the import and the home read slightly high — and the home is worked out from the two. Entity ids depend on ZHA or Zigbee2MQTT and on the name given to the device: the ones below are examples. The Linky's energy sensors are lifetime indexes, not today's energy: a daily [utility meter](https://www.home-assistant.io/integrations/utility_meter/) turns each into one, which also feeds the week, the month, the year and the savings. The export (`grid_export`, `export_today`) only exists in the Linky's standard mode with a producer contract.
+
+```yaml
+# configuration.yaml
+utility_meter:
+  linky_import_today:
+    source: sensor.zlinky_current_summ_delivered   # the Linky's import index (EAST)
+    cycle: daily
+  linky_export_today:
+    source: sensor.zlinky_current_summ_received    # injection index (EAIT, standard mode, producer)
+    cycle: daily
+```
+
+```yaml
+type: custom:energy-card
+integration: hoymiles_wifi
+show_strings: true                     # power of each panel input
+entities:
+  grid_import: sensor.zlinky_apparent_power   # SINSTS (PAPP in historic mode), in VA
+  grid_export: sensor.zlinky_sinsti           # SINSTI, standard mode with a producer contract
+  import_today: sensor.linky_import_today
+  export_today: sensor.linky_export_today
+price_buy: 0.2516
+price_sell: 0.04
+```
+
 ### Options reference
 
 | Option | Card | Default | Description |
@@ -377,7 +405,7 @@ The cards group the entities of an integration (its domain), whatever the device
 
 ### Signs and units
 
-The cards use one convention: grid positive when importing, battery positive when discharging. Integrations with the other convention are turned around (Huawei Solar's meter and battery, GoodWe's active power), unsigned powers are read with their direction sensor (SolarEdge's grid and storage flow directions), and a negative load (Fronius) is read as a consumption. `invert_grid` and `invert_battery` turn around a meter wired the other way. Powers in W, kW or MW and energies in Wh, kWh or MWh are converted; a sensor in the wrong kind of unit is ignored.
+The cards use one convention: grid positive when importing, battery positive when discharging. Integrations with the other convention are turned around (Huawei Solar's meter and battery, GoodWe's active power), unsigned powers are read with their direction sensor (SolarEdge's grid and storage flow directions), and a negative load (Fronius) is read as a consumption. `invert_grid` and `invert_battery` turn around a meter wired the other way. Powers in W, kW or MW (and, for the grid alone, a meter's apparent power in VA or kVA, such as a Linky's) and energies in Wh, kWh or MWh are converted; a sensor in the wrong kind of unit is ignored.
 
 ### Power flow
 
