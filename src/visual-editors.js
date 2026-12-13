@@ -151,6 +151,8 @@ export class EnergyCardEditor extends EnergyEditorBase {
 
   static extraFields(tr) {
     const power = { entity: { domain: "sensor", device_class: "power" } };
+    // The grid also from a meter's apparent power (a Linky read by ZLinky TIC, in VA).
+    const meter = { entity: { filter: [{ domain: "sensor", device_class: "power" }, { domain: "sensor", device_class: "apparent_power" }] } };
     return [
       {
         name: "illustration_theme",
@@ -170,7 +172,7 @@ export class EnergyCardEditor extends EnergyEditorBase {
         title: tr("entities"),
         schema: [
           { name: "solar", selector: power },
-          { name: "grid", selector: power },
+          { name: "grid", selector: meter },
           { name: "battery", selector: power },
           { name: "soc", selector: { entity: { domain: "sensor", device_class: "battery" } } },
           { name: "home", selector: power },

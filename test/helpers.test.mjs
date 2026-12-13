@@ -24,6 +24,9 @@ test("power and energy sensors are read whatever their unit, and not mistaken fo
   assert.equal(watts({ state: "2.4", attributes: { unit_of_measurement: "kW" } }), 2400);
   assert.equal(watts({ state: "850", attributes: { unit_of_measurement: "W" } }), 850);
   assert.equal(watts({ state: "12", attributes: { unit_of_measurement: "kWh" } }), null);
+  // A Linky's apparent power (ZLinky TIC), in VA.
+  assert.equal(watts({ state: "1520", attributes: { unit_of_measurement: "VA" } }), 1520);
+  assert.equal(watts({ state: "1.5", attributes: { unit_of_measurement: "kVA" } }), 1500);
   assert.equal(watts({ state: "unavailable", attributes: { unit_of_measurement: "W" } }), null);
   assert.equal(kwh({ state: "10080", attributes: { unit_of_measurement: "Wh" } }), 10.08);
   assert.equal(kwh({ state: "1.2", attributes: { unit_of_measurement: "MWh" } }), 1200);

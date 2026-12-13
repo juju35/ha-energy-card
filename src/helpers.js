@@ -38,8 +38,9 @@ export const pretty = (v) => {
 
 export const unitOf = (s) => String(s?.attributes?.unit_of_measurement ?? "").trim();
 
-// Power sensor → watts. A sensor in an energy unit is not a power sensor: null.
-export const POWER_UNITS = { W: 1, kW: 1e3, MW: 1e6, "": 1 };
+// Power sensor → watts. A sensor in an energy unit is not a power sensor: null. The apparent power in VA of a
+// meter that gives no active power (a Linky read by ZLinky TIC) is read as watts.
+export const POWER_UNITS = { W: 1, kW: 1e3, MW: 1e6, VA: 1, kVA: 1e3, "": 1 };
 export const watts = (s) => {
   const v = num(s);
   const f = POWER_UNITS[unitOf(s)];

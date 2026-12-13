@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.0 - 2026-12-13
+
+### Features
+- **Linky meter (ZLinky TIC)**: a power sensor in VA or kVA — the apparent power of a meter that gives no active power, such as a Linky read by a ZLinky TIC — is read as watts instead of being ignored, so it can give the grid of a plug-and-play kit (`entities: { grid_import, grid_export }`); the visual editor's grid field lists apparent power sensors too. The README shows a Hoymiles kit with a Linky, its daily utility meters for today's import and export, and the savings.
+
 ## 1.8.7 - 2026-12-12
 
 ### Fixes
