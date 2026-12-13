@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.0 - 2026-12-13
+
+### Features
+- **Hoymiles Cloud**: the [Hoymiles Cloud](https://github.com/Philra94/homeassistant-hoymiles-cloud) integration (`hoymiles_cloud`, S-Miles cloud) is discovered like any other, under the Hoymiles brand — for micro-inverters only reachable through the S-Miles app (no DTU, local port closed by a firmware update) and HYT hybrids. The station's PV power, battery power and level, today's production, grid import and export and battery charge and discharge are read, and each panel input with `show_strings`; its grid and load powers, of undocumented sign, are left to `entities` (a Linky, say).
+
 ## 1.9.0 - 2026-12-13
 
 ### Features

@@ -44,6 +44,7 @@ export const PLATFORMS = {
   goodwe: "goodwe",
   foxess_modbus: "foxess",
   hoymiles_wifi: "hoymiles",
+  hoymiles_cloud: "hoymiles",
   ecoflow_cloud: "ecoflow",
   anker_solix: "anker",
   zendure_ha: "zendure",
@@ -238,6 +239,20 @@ KEYS.hoymiles_wifi = [
   ["ac_daily_energy", "solar_today"],
   ["working_mode", "mode"],
 ];
+// Hoymiles Cloud (S-Miles cloud: HMS-W / HiFlow micro-inverters whose firmware closed the local port, HYT hybrids):
+// no translation keys, entity ids <station>_<key>, energies in Wh. The station's totals; its battery power is positive
+// while discharging. Its grid and load powers, of undocumented sign (and empty without a meter), are not read: set them
+// with `entities`.
+KEYS.hoymiles_cloud = [
+  ["pv_power", "solar"],
+  ["battery_power", "battery"],
+  ["battery_soc", "soc"],
+  ["today_energy", "solar_today"],
+  ["grid_import_energy_today", "import_today"],
+  ["grid_export_energy_today", "export_today"],
+  ["battery_charge_energy_today", "charge_today"],
+  ["battery_discharge_energy_today", "discharge_today"],
+];
 // EcoFlow Cloud (PowerStream, Delta, River…): no translation keys, entity ids <device>_<name>. Its solar is the sum
 // of its inputs (Solar 1 Watts, Solar 2 Watts…, see STRING_KEYS); the PowerStream's battery input is positive while
 // the battery discharges into the inverter.
@@ -300,6 +315,18 @@ KEYS.beem_energy = [
 ];
 KEYS.solaredge_modbus = KEYS.solaredge;
 
+// Per integration: keys of sensors neither read nor guessed from their name (same matching as KEYS), so that a power
+// of undocumented sign is left to `entities` instead of being read as the grid or the home.
+export const UNREAD = {
+  hoymiles_cloud: ["grid_power", "load_power"],
+};
+export const isUnread = (e, domain) => {
+  const keys = UNREAD[e.platform];
+  if (!keys) return false;
+  const name = e.entity_id.slice(domain.length + 1);
+  return keys.some((key) => (e.translation_key ? e.translation_key === key : name === key || name.endsWith(`_${key}`)));
+};
+
 // Power of each panel input (string, micro-inverter channel), shown with `show_strings`: matched on the translation
 // key, else on the end of the entity id.
 export const STRING_KEYS = {
@@ -309,6 +336,7 @@ export const STRING_KEYS = {
   huawei_solar: /^pv_\d+_power$|_pv_\d+_power$/,
   goodwe: /_ppv\d+$/,
   hoymiles_wifi: /^port_dc_power$/,
+  hoymiles_cloud: /_pv\d+_power$/,
   ecoflow_cloud: /_solar_\d_watts$/,
   zendure_ha: /^solar_power\d$/,
 };

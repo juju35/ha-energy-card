@@ -30,6 +30,7 @@ const section = (html, name) => {
 test("plug-and-play integrations are brands of their own, balcony kits", () => {
   for (const [platform, brand] of [
     ["hoymiles_wifi", "hoymiles"],
+    ["hoymiles_cloud", "hoymiles"],
     ["ecoflow_cloud", "ecoflow"],
     ["anker_solix", "anker"],
     ["zendure_ha", "zendure"],
@@ -261,6 +262,25 @@ test("Hoymiles: the DTU's phase total is its inverters' output, never the grid",
   const { sys } = ec.findSystem(hass, { integration: "hoymiles_wifi" });
   assert.equal(sys.roles.solar, "sensor.dtu_ac_power");
   assert.equal(sys.roles.grid, undefined);
+});
+
+test("Hoymiles Cloud: the station's totals by entity id, its grid and load left to entities", () => {
+  const WH = { device_class: "energy", unit_of_measurement: "Wh" };
+  const hass = brandHass("hoymiles_cloud", [
+    ["sensor.balcon_pv_power", null, 380, PW],
+    ["sensor.balcon_grid_power", null, 120, PW],
+    ["sensor.balcon_load_power", null, 0, PW],
+    ["sensor.balcon_today_energy", null, 1850, WH],
+    ["sensor.balcon_pv1_power", null, 190, PW],
+    ["sensor.balcon_pv2_power", null, 190, PW],
+  ]);
+  const { sys } = ec.findSystem(hass, { integration: "hoymiles_cloud" });
+  assert.equal(sys.brand, "hoymiles");
+  assert.equal(sys.roles.solar, "sensor.balcon_pv_power");
+  assert.equal(sys.roles.solar_today, "sensor.balcon_today_energy");
+  assert.equal(sys.roles.grid, undefined);
+  assert.equal(sys.roles.home, undefined);
+  assert.deepEqual([...sys.strings].sort(), ["sensor.balcon_pv1_power", "sensor.balcon_pv2_power"]);
 });
 
 test("Marstek: the grid is the documented grid_power (+ import), not the CT total", () => {

@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // Registry-based resolution
 // ---------------------------------------------------------------------------
-import { BRANDS, GUESSES, KEYS, PLATFORMS, POWER_ROLES, SIGNS, brandOf, isString, roleDomainOk } from "./brands-integrations.js";
+import { BRANDS, GUESSES, KEYS, PLATFORMS, POWER_ROLES, SIGNS, brandOf, isString, isUnread, roleDomainOk } from "./brands-integrations.js";
 import { pretty, unitOf } from "./helpers.js";
 
 // Role of a registry entry among the keys of its integration: [role, rank] (rank: the lower, the preferred), or null.
@@ -66,7 +66,7 @@ export const resolve = (hass) => {
         p.roles[role] = e.entity_id;
         if (role === "solar" && e.device_id) p.solarDevice = e.device_id;
       }
-    } else if (domain === "sensor" && !e.entity_category) {
+    } else if (domain === "sensor" && !e.entity_category && !isUnread(e, domain)) {
       p.guessed.push(e.entity_id);
     }
   }
