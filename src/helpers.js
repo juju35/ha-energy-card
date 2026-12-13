@@ -38,12 +38,13 @@ export const pretty = (v) => {
 
 export const unitOf = (s) => String(s?.attributes?.unit_of_measurement ?? "").trim();
 
-// Power sensor → watts. A sensor in an energy unit is not a power sensor: null. The apparent power in VA of a
-// meter that gives no active power (a Linky read by ZLinky TIC) is read as watts.
-export const POWER_UNITS = { W: 1, kW: 1e3, MW: 1e6, VA: 1, kVA: 1e3, "": 1 };
-export const watts = (s) => {
+// Power sensor → watts. A sensor in an energy unit is not a power sensor: null. `meter`: a grid meter, whose apparent
+// power in VA is read as watts when it gives no active power (a Linky read by ZLinky TIC); never for the other roles.
+export const POWER_UNITS = { W: 1, kW: 1e3, MW: 1e6, "": 1 };
+export const METER_UNITS = { ...POWER_UNITS, VA: 1, kVA: 1e3 };
+export const watts = (s, meter = false) => {
   const v = num(s);
-  const f = POWER_UNITS[unitOf(s)];
+  const f = (meter ? METER_UNITS : POWER_UNITS)[unitOf(s)];
   return v === null || f === undefined ? null : v * f;
 };
 
