@@ -252,16 +252,16 @@ solar_sources:
 
 A card can also be built from `entities` alone, without `integration` (a meter and a few sensors of different integrations, say).
 
-A plug-and-play kit — a Hoymiles micro-inverter and its 2 or 4 panels plugged into a socket, say — with a Linky meter read by a [ZLinky TIC](https://lixee.fr) (ZHA or Zigbee2MQTT): the kit gives the production, the Linky the grid. Its apparent power (VA) is read as watts, so the home is worked out from the two. The Linky's energy sensors are lifetime indexes, not today's energy: a daily [utility meter](https://www.home-assistant.io/integrations/utility_meter/) turns each into one, which also feeds the week, the month, the year and the savings. The export (`grid_export`, `export_today`) only exists in the Linky's standard mode with a producer contract.
+A plug-and-play kit — a Hoymiles micro-inverter and its 2 or 4 panels plugged into a socket, say — with a Linky meter read by a [ZLinky TIC](https://lixee.fr) (ZHA or Zigbee2MQTT): the kit gives the production, the Linky the grid. Its apparent power (VA) is read as watts — a little above the active power, so the import and the home read slightly high — and the home is worked out from the two. Entity ids depend on ZHA or Zigbee2MQTT and on the name given to the device: the ones below are examples. The Linky's energy sensors are lifetime indexes, not today's energy: a daily [utility meter](https://www.home-assistant.io/integrations/utility_meter/) turns each into one, which also feeds the week, the month, the year and the savings. The export (`grid_export`, `export_today`) only exists in the Linky's standard mode with a producer contract.
 
 ```yaml
 # configuration.yaml
 utility_meter:
   linky_import_today:
-    source: sensor.zlinky_current_summation_delivered   # the Linky's import index
+    source: sensor.zlinky_current_summ_delivered   # the Linky's import index (EAST)
     cycle: daily
   linky_export_today:
-    source: sensor.zlinky_current_summation_received    # injection index (standard mode, producer)
+    source: sensor.zlinky_current_summ_received    # injection index (EAIT, standard mode, producer)
     cycle: daily
 ```
 
@@ -270,8 +270,8 @@ type: custom:energy-card
 integration: hoymiles_wifi
 show_strings: true                     # power of each panel input
 entities:
-  grid_import: sensor.zlinky_apparent_power            # SINSTS, in VA
-  grid_export: sensor.zlinky_apparent_power_injected   # SINSTI, standard mode with a producer contract
+  grid_import: sensor.zlinky_apparent_power   # SINSTS (PAPP in historic mode), in VA
+  grid_export: sensor.zlinky_sinsti           # SINSTI, standard mode with a producer contract
   import_today: sensor.linky_import_today
   export_today: sensor.linky_export_today
 price_buy: 0.2516
