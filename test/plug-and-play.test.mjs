@@ -80,7 +80,7 @@ test("the balcony kit's panels hang on the balcony, not on the roof", () => {
   const balcony = newCard(makeHass(), { integration: "anker_solix" }).shadowRoot.innerHTML;
   assert.doesNotMatch(roof, /class="ec-rail"/);
   assert.match(balcony, /class="ec-rail"/);
-  assert.match(balcony, /M36 22Q100 22 138 66/);
+  assert.match(balcony, /M236 20Q268 4 300 19/);
 });
 
 test("forecast: the solar forecast integrations are found, and can be set or turned off", () => {

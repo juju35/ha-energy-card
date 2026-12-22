@@ -6,10 +6,9 @@ import { BRANDS, COLORS, DEFAULT_COLLAPSED, FLOW_MIN_W, ICONS, PENDING_MS } from
 import { clamp, esc, fmtEnergy, fmtNum, fmtPower, intlLocale, kwh, levelClass, num, pretty, svgIcon, t, valid } from "./helpers.js";
 import { findSystem } from "./registry-based-resolution.js";
 import { forecastIds, priceIds, sameDeps, sumOf } from "./forecast-savings.js";
-import { EC_SCENE_STYLE, ecIsNight, ecSceneSvg, flowsOf, powersOf, textWidth } from "./power-flow.js";
+import { EC_SCENE_STYLE, ecIsNight, ecSceneSvg, fitScene, flowsOf, powersOf, textWidth } from "./power-flow.js";
 import { rcMorph } from "./in-place-redraw.js";
 
-export let _ecUid = 0;
 
 export const BASE_STYLE = `
   :host { --ec-accent: #a35f00; --ec-ok: var(--success-color, #43a047); --ec-warn: var(--warning-color, #ffa600);
@@ -220,7 +219,6 @@ export class EnergyBase extends HTMLElement {
     this.attachShadow({ mode: "open" });
     this._html = "";
     // Ids of the illustration's gradients, apart from those of the other cards on the page.
-    this._uid = ++_ecUid;
     // No rewrite of the card between a press and its click: Home Assistant updates the card several times a second,
     // and a rewrite under the pointer replaces the element pressed, so that the click lands on the card itself and
     // does nothing. The update held back is drawn once released: by the click (registered before the card's own
@@ -413,6 +411,7 @@ export class EnergyBase extends HTMLElement {
       const room = avail;
       if (out || widths.some((w) => w > room + 0.01)) t.classList.add("pill-dot");
     }
+    fitScene(this.shadowRoot, ".htext :is(.name, .sub, .chip)", 0.5);
   }
 
   _update() {
@@ -712,7 +711,7 @@ export class EnergyBase extends HTMLElement {
     const L = this._locale();
     const power = !this._heroInBody() && (status.cls === "active" ? fmtPower(p.solar, L) : status.cls === "ok" && p.battery !== null ? fmtPower(Math.abs(p.battery), L) : "");
     const night = ecIsNight(this._hass, this._config);
-    const scene = ecSceneSvg(this._uid, {
+    const scene = ecSceneSvg({
       solar: p.solar,
       flows: flowsOf(p),
       hasBattery: this._hasBattery(p),

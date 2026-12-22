@@ -518,9 +518,8 @@ test("the illustrated header shows the flows, follows the night and the status, 
   const out = newCard(makeHass(withOverrides(outage)), { integration: "powerwall" }).shadowRoot.innerHTML;
   assert.match(out, /ec-pylon down/);
   assert.match(out, /type-icon crit/);
-  // Two cards on a page: their gradients' ids differ.
-  const ids = [newCard(makeHass()), newCard(makeHass())].map((c) => c.shadowRoot.innerHTML.match(/id="(ec-glow-\d+)"/)[1]);
-  assert.notEqual(ids[0], ids[1]);
+  // Two cards on a page: the picture has no id to share.
+  assert.doesNotMatch(day.match(/<svg class="ec-scene[\s\S]*?<\/svg>/)[0], /\bid=/);
   const classic = newCard(makeHass(), { illustration: false }).shadowRoot.innerHTML;
   assert.doesNotMatch(classic, /class="banner/);
   assert.match(classic, /class="header"/);

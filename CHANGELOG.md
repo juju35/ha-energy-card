@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.11.0 - 2026-12-22
+
+### Features
+- The illustrated header is redrawn: a house with its solar roof on the hills, the battery at its side with its level, a pylon, and larger flows between them. Balcony solar gets a building with the panels on the balcony's rail and their micro-inverter.
+- A grid outage brings a storm, fallen lines and a red cross on the pylon; an inverter fault stops the solar flow under the warning sign. The flows, their colours and speeds, the glinting panels and the charging battery are kept.
+- The picture fades in right of the text, whatever the length of the title and the width of the card.
+
 ## 1.10.0 - 2026-12-13
 
 ### Features
