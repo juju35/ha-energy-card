@@ -28,10 +28,12 @@ const cardJs = readFileSync(`${root}dist/energy-card.js`, "utf8");
 // The card is injected as content (no URL to fetch its logo files from): the logos are handed to it beforehand.
 const logosJs = `window.ENERGY_CARD_LOGOS = ${JSON.stringify(
   Object.fromEntries(
-    readdirSync(`${root}dist`)
-      .map((f) => f.match(/^energy-card\.logo\.(\w+)\.js$/))
-      .filter(Boolean)
-      .map(([f, brand]) => [brand, JSON.parse(readFileSync(`${root}dist/${f}`, "utf8").replace(/^export default /, "").replace(/;\s*$/, ""))]),
+    await Promise.all(
+      readdirSync(`${root}dist`)
+        .map((f) => f.match(/^energy-card\.logo\.(\w+)\.js$/))
+        .filter(Boolean)
+        .map(async ([f, brand]) => [brand, (await import(new URL(`../dist/${f}`, import.meta.url).href)).default]),
+    ),
   ),
 )};`;
 
