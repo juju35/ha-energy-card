@@ -45,6 +45,7 @@ export default {
   show_flow: "Flux d'énergie",
   show_title: "Afficher le titre",
   show_subtitle: "Afficher le sous-titre",
+  animations: "Animations",
   illustration: "Illustration",
   illustration_theme: "Thème de l'illustration",
   theme_auto: "Automatique (suit le thème)",

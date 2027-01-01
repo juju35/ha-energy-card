@@ -45,6 +45,7 @@ export default {
   show_flow: "Energiflow",
   show_title: "Vis titel",
   show_subtitle: "Vis undertitel",
+  animations: "Animationer",
   illustration: "Illustration",
   illustration_theme: "Illustrationstema",
   theme_auto: "Automatisk (følger temaet)",

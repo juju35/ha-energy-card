@@ -130,6 +130,7 @@ export class EnergyCardEditor extends EnergyEditorBase {
       ["show_title", true],
       ["show_subtitle", true],
       ["illustration", true],
+      ["animations", true],
       ["show_flow", true],
       ["show_sources", true],
       ["show_strings", false],
