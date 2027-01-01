@@ -45,6 +45,7 @@ export default {
   show_flow: "Energiflöde",
   show_title: "Visa rubrik",
   show_subtitle: "Visa underrubrik",
+  animations: "Animationer",
   illustration: "Illustration",
   illustration_theme: "Illustrationstema",
   theme_auto: "Automatiskt (följer temat)",

@@ -45,6 +45,7 @@ export default {
   show_flow: "Enerģijas plūsma",
   show_title: "Rādīt virsrakstu",
   show_subtitle: "Rādīt apakšvirsrakstu",
+  animations: "Animācijas",
   illustration: "Ilustrācija",
   illustration_theme: "Ilustrācijas motīvs",
   theme_auto: "Automātiski (pēc motīva)",

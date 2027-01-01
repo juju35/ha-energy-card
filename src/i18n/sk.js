@@ -45,6 +45,7 @@ export default {
   show_flow: "Tok energie",
   show_title: "Zobraziť názov",
   show_subtitle: "Zobraziť podnázov",
+  animations: "Animácie",
   illustration: "Ilustrácia",
   illustration_theme: "Téma ilustrácie",
   theme_auto: "Automaticky (podľa témy)",
